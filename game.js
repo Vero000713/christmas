@@ -21,7 +21,19 @@ else{R(a-10,y-31,4,8,'#512f38');R(a-9,y-38,18,4,k)}
 
 let vx=0,vy=0,hold=false,pid=null,hy=0
 const pad=$('#pad'),knob=$('#knob')
-function stick(e){if(e.pointerId!==pid)return;let r=pad.getBoundingClientRect(),a=e.clientX-r.left-r.width/2,b=e.clientY-r.top-r.height/2,k=Math.max(r.width*.29,Math.hypot(a,b));vx=a/k;vy=b/k;knob.style.transform='translate('+vx*60+'%,'+vy*60+'%)'}
+const sidewaysDisplay=matchMedia('(orientation: portrait)')
+function stick(e){
+ if(e.pointerId!==pid)return
+ const r=pad.getBoundingClientRect()
+ const dx=e.clientX-r.left-r.width/2
+ const dy=e.clientY-r.top-r.height/2
+ const a=sidewaysDisplay.matches?dy:dx
+ const b=sidewaysDisplay.matches?-dx:dy
+ const k=Math.max(r.width*.29,Math.hypot(a,b))
+ vx=a/k
+ vy=b/k
+ knob.style.transform='translate('+vx*60+'%,'+vy*60+'%)'
+}
 pad.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;pad.setPointerCapture(pid);stick(e)}
 pad.onpointermove=stick
 pad.onlostpointercapture=()=>{vx=vy=0;pid=null;knob.style.transform=''}
@@ -270,7 +282,9 @@ $('#hallBtn').onclick=lobby
 $('#enterDoor').onclick=enter
 $('canvas').onclick=e=>{
  if(state!=='hall')return
- const r=e.currentTarget.getBoundingClientRect(),a=(e.clientX-r.left)*viewWidth/r.width+scrollXHall
+ const r=e.currentTarget.getBoundingClientRect()
+ const fraction=sidewaysDisplay.matches?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width
+ const a=fraction*viewWidth+scrollXHall
  let i=doorsX.findIndex(v=>Math.abs(v-a)<181)
  if(i===near&&i>=0)enter()
  else goal=i<0?Math.max(256,Math.min(doorsX[8],a)):doorsX[i]
