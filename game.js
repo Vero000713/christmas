@@ -71,7 +71,7 @@ function dogMove(dt){
 }
 function dogDraw(){
  let d=pup;if(!d)return
- c.save();c.translate(d.x,d.y);upright();c.scale(d.sign*3,3)
+ c.save();c.translate(d.x,d.y);c.scale(d.sign*3,3)
  let f=Math.sin(t*23),k='#e39242'
  R(-10,-2,21,3,'#38193277');R(-9,-11,17,9,k);R(-12,-14+f,4,7,cream)
  for(let i of [-1,1])R(6*i-2,-5,4,5+i*Math.round(f*2),cream)
@@ -203,7 +203,7 @@ if(!panel.hidden)return
 let a=vx+!!(keys.KeyD||keys.ArrowRight)-!!(keys.KeyA||keys.ArrowLeft),b=vy+!!(keys.KeyS||keys.ArrowDown)-!!(keys.KeyW||keys.ArrowUp),n=Math.hypot(a,b)
 hidden=hold||!!keys.Space;walk=n>.08&&!hidden
 if(tick()||dogMove(dt))return
-if(walk){let m=dt*234/Math.max(n,1);if(portraitMode.matches)slide(-b*m,a*m);else slide(a*m,b*m);if(a)face=Math.sign(a)}
+if(walk){let m=dt*234/Math.max(n,1);slide(a*m,b*m);if(a)face=Math.sign(a)}
 for(let p of people){
 if(p.wait>0){p.wait-=dt
 if(p.wait<1.4&&!p.route.length){let bath=Math.random()<.5,d=third?(bath?844:1315):second?(bath?bathDoor:kitchenDoor):bath?802:1067;p.msg=third?(bath?'去客厅…':'去喝水…'):bath?'去厕所…':'去喝水…';tone(410);p.route=second?[[p.a,hall],[d,hall],[d,third?(bath?679:574):dest],[d,hall],[p.a,hall],p.home]:[[p.a,427],[d,427],[d,302],[d,427],[p.a,427],p.home]}
@@ -217,48 +217,14 @@ if(p.wait<=0&&!hidden&&sees(p))return finish('lost')
 if(!hidden){for(let q of targets)if(!q.done&&Math.hypot(q.a-x,q.b-hy)<46){q.done=true;tone(988)}
 if(targets.every(q=>q.done)&&Math.hypot(x-exitX,hy-exitY)<52)finish('win')}
 }
-function upright(){if(portraitMode.matches&&state!=='hall')c.rotate(Math.PI/2)}
-function sprite(a,b,k,fn){c.save();c.translate(a,b);upright();c.scale(k,k);c.translate(0,-216);fn();c.restore()}
-function tag(a,b,s,rise=0){c.save();c.translate(a,b);upright();a=0;b=-rise;c.fillStyle='#121631ed';c.font='bold 26px sans-serif';let w=c.measureText(s).width+24;c.fillRect(a-w/2,b-31,w,42);c.textAlign='center';c.fillStyle=cream;c.fillText(s,a,b);c.restore()}
+function sprite(a,b,k,fn){c.save();c.translate(a,b);c.scale(k,k);c.translate(0,-216);fn();c.restore()}
+function tag(a,b,s,rise=0){c.save();c.translate(a,b);a=0;b=-rise;c.fillStyle='#121631ed';c.font='bold 26px sans-serif';let w=c.measureText(s).width+24;c.fillRect(a-w/2,b-31,w,42);c.textAlign='center';c.fillStyle=cream;c.fillText(s,a,b);c.restore()}
 const clamp=(v,u)=>Math.min(u,Math.max(v,0))
 const canvas=$('canvas')
-const portraitMode=matchMedia('(orientation: portrait)')
-let viewWidth=1672,viewHeight=941
-const maps=['cabin.png','assets/lodge.png','assets/manor.png'].map(src=>{
- const image=new Image()
- image.src=src
- return image
-})
-function viewport(){
- const w=canvas.clientWidth,h=canvas.clientHeight
- viewWidth=portraitMode.matches?820:1672
- viewHeight=portraitMode.matches?viewWidth*h/Math.max(w,1):941
- const pixelsPerUnit=Math.min(2,devicePixelRatio)*w/viewWidth
- const width=portraitMode.matches?Math.round(viewWidth*pixelsPerUnit):1600
- const height=portraitMode.matches?Math.round(viewHeight*pixelsPerUnit):900
- if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
- c.setTransform(canvas.width/viewWidth,0,0,canvas.height/viewHeight,0,0)
-}
-function camera(){
- if(portraitMode.matches){
-  const scale=Math.min((viewWidth-36)/941,(viewHeight-36)/1672)
-  const left=(viewWidth-941*scale)/2
-  const top=(viewHeight-1672*scale)/2
-  c.save()
-  c.translate(left,top+1672*scale)
-  c.scale(scale,scale)
-  c.rotate(-Math.PI/2)
-  const map=maps[third?2:second?1:0]
-  if(map.naturalWidth)c.drawImage(map,0,0,1672,941)
-  return
- }
- const style=$('main').style
- style.backgroundSize='100% 100%'
- style.backgroundPosition='center'
- c.save()
-}
+const viewWidth=1672,viewHeight=941
+c.scale(1600/viewWidth,900/viewHeight)
 function draw(){
-c.clearRect(0,0,viewWidth,viewHeight);camera()
+c.clearRect(0,0,viewWidth,viewHeight)
 if(second&&!third){
 R(1221,515,100,147,'#783629')
 for(let i=0;i<10;i++)R(1222,515+i*15,98,14,i%2?'#ad5b32':'#b76636')
@@ -276,12 +242,12 @@ if(p.wait>0&&!p.route.length){tag(second?p.a:p.i?1380:420,second?p.b:p.i?590:225
 if(p.wait>0&&p.route.length===6){tag(p.a,p.b,'！'+p.msg,20);continue}
 sprite(p.a,p.b,2,()=>actor(0,false,Math.sign(Math.cos(p.angle)),p.wait<=0,p.i))
 if(p.wait>0)tag(p.a,p.b,p.msg,98)}
-dogDraw();sprite(x,hy,portraitMode.matches?2.7:2.45,()=>actor(0,true,face,walk))
-c.save();c.translate(x,hy);upright();c.font='bold 38px sans-serif';c.textAlign='center';c.strokeStyle=ink;c.lineWidth=5;c.strokeText('▼',0,-119);c.fillStyle=cream;c.fillText('▼',0,-119);c.restore()
+dogDraw();sprite(x,hy,2.45,()=>actor(0,true,face,walk))
+c.save();c.translate(x,hy);c.font='bold 38px sans-serif';c.textAlign='center';c.strokeStyle=ink;c.lineWidth=5;c.strokeText('▼',0,-119);c.fillStyle=cream;c.fillText('▼',0,-119);c.restore()
 }
 
 let last=0
-function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;viewport();if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();c.restore();requestAnimationFrame(frame)}
+function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();requestAnimationFrame(frame)}
 const corridor=new Image(),doorsX=families.map((_,i)=>[256,844,1420][i%3]+1672*Math.floor(i/3))
 corridor.src='hall.png'
 let pos=0,scrollXHall=0,goal=null,near=-1
@@ -295,7 +261,7 @@ function lobby(){
  $('#timer').textContent=''
  $('#num').textContent='已送达 '+new Set(records.map(r=>r.level)).size+' / 9'
 }
-function offset(){if(portraitMode.matches)return pos-viewWidth/2;return Math.max(-220,Math.min(3564,pos-836))}
+function offset(){return Math.max(-220,Math.min(3564,pos-836))}
 function enter(){
  if(near<0||!unlocked(near))return
  stage=near;clearInput();tone(659);reset()
