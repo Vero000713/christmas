@@ -220,7 +220,6 @@ if(targets.every(q=>q.done)&&Math.hypot(x-exitX,hy-exitY)<52)finish('win')}
 function upright(){if(portraitMode.matches&&state!=='hall')c.rotate(Math.PI/2)}
 function sprite(a,b,k,fn){c.save();c.translate(a,b);upright();c.scale(k,k);c.translate(0,-216);fn();c.restore()}
 function tag(a,b,s,rise=0){c.save();c.translate(a,b);upright();a=0;b=-rise;c.fillStyle='#121631ed';c.font='bold 26px sans-serif';let w=c.measureText(s).width+24;c.fillRect(a-w/2,b-31,w,42);c.textAlign='center';c.fillStyle=cream;c.fillText(s,a,b);c.restore()}
-let zoom=1,ox=0,oy=0
 const clamp=(v,u)=>Math.min(u,Math.max(v,0))
 const canvas=$('canvas')
 const portraitMode=matchMedia('(orientation: portrait)')
@@ -253,37 +252,11 @@ function camera(){
   if(map.naturalWidth)c.drawImage(map,0,0,1672,941)
   return
  }
- let z=panel.hidden?(third?1.65:second?1.32:1):1
- let a=clamp(x*z-836,1672*(z-1)),b=clamp(hy*z-520,941*(z-1))
- let k=z!==zoom?1:.18
- zoom=z;ox+=(a-ox)*k;oy+=(b-oy)*k
- let style=$('main').style
- style.backgroundSize=(100*z)+'% '+(100*z)+'%'
- style.backgroundPosition=(z===1?'0% 0%':ox/(1672*(z-1))*100+'% '+oy/(941*(z-1))*100+'%')
- c.save();c.translate(-ox,-oy);c.scale(z,z)
+ const style=$('main').style
+ style.backgroundSize='100% 100%'
+ style.backgroundPosition='center'
+ c.save()
 }
-function guide(){
- c.restore()
- if(!panel.hidden||portraitMode.matches||zoom===1)return
- let remaining=targets.filter(q=>!q.done)
- let dest=remaining.length?remaining:[{a:exitX,b:exitY}]
- let edges=[]
- for(let q of dest){
- let a=q.a*zoom-ox,b=q.b*zoom-oy
- if(a>45&&a<viewWidth-45&&b>55&&b<viewHeight-55)continue
- let ang=Math.atan2(b-viewHeight/2,a-viewWidth/2),u=Math.cos(ang),v=Math.sin(ang)
- let f=Math.min((viewWidth/2-61)/Math.abs(u),(viewHeight/2-60)/Math.abs(v))
- let l=viewWidth/2+f*u,h=viewHeight/2+f*v
- if(!portraitMode.matches&&h>650&&(l<310||l>1362))h=650
- if(edges.some(e=>Math.hypot(l-e[0],h-e[1])<60))continue
- edges.push([l,h])
- c.save();c.translate(l,h);c.rotate(ang)
- c.fillStyle='#0d183aec';c.beginPath();c.arc(0,0,32,0,7);c.fill()
- c.fillStyle=gold;c.beginPath();c.moveTo(47,0);c.lineTo(28,-13);c.lineTo(28,13);c.fill()
- c.rotate(-ang);if(remaining.length){c.scale(1.8,1.8);gift(0,10)}else{c.font='bold 30px sans-serif';c.fillStyle=cream;c.fillText('家',0,10)}c.restore()
- }
-}
-
 function draw(){
 c.clearRect(0,0,viewWidth,viewHeight);camera()
 if(second&&!third){
@@ -308,7 +281,7 @@ c.save();c.translate(x,hy);upright();c.font='bold 38px sans-serif';c.textAlign='
 }
 
 let last=0
-function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;viewport();if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();guide();requestAnimationFrame(frame)}
+function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;viewport();if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();c.restore();requestAnimationFrame(frame)}
 const corridor=new Image(),doorsX=families.map((_,i)=>[256,844,1420][i%3]+1672*Math.floor(i/3))
 corridor.src='hall.png'
 let pos=0,scrollXHall=0,goal=null,near=-1
