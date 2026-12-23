@@ -10,5 +10,21 @@ h2{font-size:3cqw;margin:0;color:#ffd78b}p{margin:1.4cqw 0}small{color:#c3d4ea}
 main.manor{background-image:url(assets/manor.png)}
 #rows{max-height:28cqw;overflow:auto;touch-action:pan-y}#rows div{touch-action:pan-y}
 #notice{font-size:1.5cqw;color:#ffd889}article{width:72%}#panel button{padding:.55em 1em}
-main.inHall{background:none}#enterDoor{position:absolute;bottom:7%;right:4%;border:.3cqw solid #ffd679;border-radius:1cqw;background:#ab1d2d;font:bold 2.6cqw system-ui;padding:.6em 1em;box-shadow:0 .5cqw #561224}#panel #hallBtn{background:#176562}#panel button{padding:.5em .8em}</style><aside>请横屏握住手机，体验双手操作</aside><main><canvas width=1600 height=900></canvas><header><span>⭐ 嘘！圣诞老人</span><span id=lvl></span><span id=timer></span><span id=num></span><div><button id=music>♫</button><button id=pa>Ⅱ</button></div></header><div id=pad><div id=knob></div></div><button id=box>🎁<br>伪装</button><div id=tip></div><button id=enterDoor hidden>进入 ▶</button><div id=panel hidden><article>✦　圣诞夜派送单　✦<h2></h2><p></p><button id=go></button> <button id=hallBtn>选关长廊</button> <button id=again>重来</button> <button id=rank>个人记录</button> <button id=net hidden>公开榜</button><div id=notice></div></article></div><div id=scores hidden><article><h2>每关最快前三名</h2><div id=summary></div><div id=rows></div><button id=back>返回</button></article></div></main>
+main.inHall{background:none}#enterDoor{position:absolute;bottom:7%;right:4%;border:.3cqw solid #ffd679;border-radius:1cqw;background:#ab1d2d;font:bold 2.6cqw system-ui;padding:.6em 1em;box-shadow:0 .5cqw #561224}#panel #hallBtn{background:#176562}#panel button{padding:.5em .8em}
+@media (orientation: portrait) {
+ main{width:100%;height:100dvh;aspect-ratio:auto;background:#101a32!important;overflow:hidden}
+ aside{display:none}
+ canvas{position:absolute;top:calc(84px + env(safe-area-inset-top));bottom:calc(133px + env(safe-area-inset-bottom));height:calc(100% - 217px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:100%}
+ header{height:calc(84px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;font-size:14px;border-bottom:1px solid #a57848}
+ header span:first-child{grid-column:1/3;color:#ffd889;font-size:17px}header div{grid-column:3;grid-row:1}header button{min-width:34px;min-height:34px}
+ #lvl{grid-column:1}#timer:empty{display:none}#num{justify-self:end;grid-column:3}
+ #pad,#box,#enterDoor{bottom:calc(36px + env(safe-area-inset-bottom))}
+ #pad{left:18px;width:84px}#box{right:18px;width:76px;font-size:15px}
+ #enterDoor{right:18px;font-size:16px;padding:12px 18px;border-radius:12px}
+ #tip{font-size:12px;bottom:calc(7px + env(safe-area-inset-bottom));max-width:96%;width:max-content;white-space:normal;text-align:center}
+ #panel,#scores{font-size:15px}article{width:calc(100% - 32px);padding:20px 12px;border-radius:16px}
+ h2{font-size:22px}p{margin:12px 0}#notice,#rows{font-size:13px}#rows{max-height:42dvh}
+ #panel button,#scores button{min-height:44px;margin:4px 1px}
+}
+</style><aside>请横屏握住手机，体验双手操作</aside><main><canvas width=1600 height=900></canvas><header><span>⭐ 嘘！圣诞老人</span><span id=lvl></span><span id=timer></span><span id=num></span><div><button id=music>♫</button><button id=pa>Ⅱ</button></div></header><div id=pad><div id=knob></div></div><button id=box>🎁<br>伪装</button><div id=tip></div><button id=enterDoor hidden>进入 ▶</button><div id=panel hidden><article>✦　圣诞夜派送单　✦<h2></h2><p></p><button id=go></button> <button id=hallBtn>选关长廊</button> <button id=again>重来</button> <button id=rank>个人记录</button> <button id=net hidden>公开榜</button><div id=notice></div></article></div><div id=scores hidden><article><h2>每关最快前三名</h2><div id=summary></div><div id=rows></div><button id=back>返回</button></article></div></main>
 <script src="game.js"></script></html>

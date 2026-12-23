@@ -221,7 +221,35 @@ function sprite(a,b,k,fn){c.save();c.translate(a,b);c.scale(k,k);c.translate(0,-
 function tag(a,b,s){c.fillStyle='#121631ed';c.font='bold 26px sans-serif';let w=c.measureText(s).width+24;c.fillRect(a-w/2,b-31,w,42);c.textAlign='center';c.fillStyle=cream;c.fillText(s,a,b)}
 let zoom=1,ox=0,oy=0
 const clamp=(v,u)=>Math.min(u,Math.max(v,0))
+const canvas=$('canvas')
+const portraitMode=matchMedia('(orientation: portrait)')
+let viewWidth=1672,viewHeight=941
+const maps=['cabin.png','assets/lodge.png','assets/manor.png'].map(src=>{
+ const image=new Image()
+ image.src=src
+ return image
+})
+function viewport(){
+ const w=canvas.clientWidth,h=canvas.clientHeight
+ viewWidth=portraitMode.matches?820:1672
+ viewHeight=portraitMode.matches?viewWidth*h/Math.max(w,1):941
+ const pixelsPerUnit=Math.min(2,devicePixelRatio)*w/viewWidth
+ const width=portraitMode.matches?Math.round(viewWidth*pixelsPerUnit):1600
+ const height=portraitMode.matches?Math.round(viewHeight*pixelsPerUnit):900
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+ c.setTransform(canvas.width/viewWidth,0,0,canvas.height/viewHeight,0,0)
+}
 function camera(){
+ if(portraitMode.matches){
+  const scale=panel.hidden?Math.max(1,viewHeight/941):viewWidth/1672
+  const left=clamp(x*scale-viewWidth/2,Math.max(0,1672*scale-viewWidth))
+  const top=viewHeight>941*scale?(941*scale-viewHeight)/2:clamp(hy*scale-viewHeight/2,941*scale-viewHeight)
+  ox=left;oy=top;zoom=scale
+  c.save();c.translate(-left,-top);c.scale(scale,scale)
+  const map=maps[third?2:second?1:0]
+  if(map.naturalWidth)c.drawImage(map,0,0,1672,941)
+  return
+ }
  let z=panel.hidden?(third?1.65:second?1.32:1):1
  let a=clamp(x*z-836,1672*(z-1)),b=clamp(hy*z-520,941*(z-1))
  let k=z!==zoom?1:.18
@@ -233,17 +261,17 @@ function camera(){
 }
 function guide(){
  c.restore()
- if(zoom===1)return
+ if(!panel.hidden||(!portraitMode.matches&&zoom===1))return
  let remaining=targets.filter(q=>!q.done)
  let dest=remaining.length?remaining:[{a:exitX,b:exitY}]
  let edges=[]
  for(let q of dest){
  let a=q.a*zoom-ox,b=q.b*zoom-oy
- if(a>45&&a<1627&&b>135&&b<875)continue
- let ang=Math.atan2(b-470,a-836),u=Math.cos(ang),v=Math.sin(ang)
- let f=Math.min(775/Math.abs(u),340/Math.abs(v))
- let l=836+f*u,h=470+f*v
- if(h>650&&(l<310||l>1362))h=650
+ if(a>45&&a<viewWidth-45&&b>55&&b<viewHeight-55)continue
+ let ang=Math.atan2(b-viewHeight/2,a-viewWidth/2),u=Math.cos(ang),v=Math.sin(ang)
+ let f=Math.min((viewWidth/2-61)/Math.abs(u),(viewHeight/2-60)/Math.abs(v))
+ let l=viewWidth/2+f*u,h=viewHeight/2+f*v
+ if(!portraitMode.matches&&h>650&&(l<310||l>1362))h=650
  if(edges.some(e=>Math.hypot(l-e[0],h-e[1])<60))continue
  edges.push([l,h])
  c.save();c.translate(l,h);c.rotate(ang)
@@ -254,7 +282,7 @@ function guide(){
 }
 
 function draw(){
-c.clearRect(0,0,1672,941);camera()
+c.clearRect(0,0,viewWidth,viewHeight);camera()
 if(second&&!third){
 R(1221,515,100,147,'#783629')
 for(let i=0;i<10;i++)R(1222,515+i*15,98,14,i%2?'#ad5b32':'#b76636')
@@ -275,9 +303,9 @@ if(p.wait>0)tag(p.a,p.b-98,p.msg)}
 dogDraw();sprite(x,hy,2.45,()=>actor(0,true,face,walk))
 c.font='bold 32px sans-serif';c.textAlign='center';c.strokeStyle=ink;c.lineWidth=5;c.strokeText('▼',x,hy-119);c.fillStyle=cream;c.fillText('▼',x,hy-119)
 }
-c.scale(1600/1672,900/941)
+
 let last=0
-function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();guide();requestAnimationFrame(frame)}
+function frame(ms){let dt=Math.min(.04,(ms-last)/1000);last=ms;clock+=dt;viewport();if(state==="hall"){hallway(dt);requestAnimationFrame(frame);return}update(dt);draw();guide();requestAnimationFrame(frame)}
 const corridor=new Image(),doorsX=families.map((_,i)=>[256,844,1420][i%3]+1672*Math.floor(i/3))
 corridor.src='hall.png'
 let pos=0,scrollXHall=0,goal=null,near=-1
@@ -291,7 +319,7 @@ function lobby(){
  $('#timer').textContent=''
  $('#num').textContent='已送达 '+new Set(records.map(r=>r.level)).size+' / 9'
 }
-function offset(){return Math.max(-220,Math.min(3564,pos-836))}
+function offset(){if(portraitMode.matches)return pos-viewWidth/2;return Math.max(-220,Math.min(3564,pos-836))}
 function enter(){
  if(near<0||!unlocked(near))return
  stage=near;clearInput();tone(659);reset()
@@ -300,7 +328,7 @@ $('#hallBtn').onclick=lobby
 $('#enterDoor').onclick=enter
 $('canvas').onclick=e=>{
  if(state!=='hall')return
- const r=e.currentTarget.getBoundingClientRect(),a=(e.clientX-r.left)*1672/r.width+scrollXHall
+ const r=e.currentTarget.getBoundingClientRect(),a=(e.clientX-r.left)*viewWidth/r.width+scrollXHall
  let i=doorsX.findIndex(v=>Math.abs(v-a)<181)
  if(i===near&&i>=0)enter()
  else goal=i<0?Math.max(256,Math.min(doorsX[8],a)):doorsX[i]
@@ -316,8 +344,8 @@ function hallway(dt){
  if(prev!==pos)face=Math.sign(pos-prev)
  scrollXHall+=(offset()-scrollXHall)*(1-Math.exp(-12*dt))
  near=doorsX.findIndex(a=>Math.abs(pos-a)<164)
- c.save();c.fillStyle='#12152c';c.fillRect(0,0,1672,941)
- c.translate(-scrollXHall,0)
+ c.save();c.fillStyle='#12152c';c.fillRect(0,0,viewWidth,viewHeight)
+ c.translate(-scrollXHall,(viewHeight-941)/2)
  if(corridor.naturalWidth){
  for(let i=0;i<3;i++)c.drawImage(corridor,1672*i,0,1672,941)
  for(let edge of [0,5016]){c.save();c.translate(edge,0);c.scale(-1,1);c.drawImage(corridor,edge?1572:0,0,100,941,edge?-222:0,0,222,941);c.restore()}
